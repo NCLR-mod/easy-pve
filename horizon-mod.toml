@@ -1,0 +1,13 @@
+id = "easy_pve"
+name = "Easy_PVE"
+version = "0.17.1"
+description = "0.17.1：新增挂机档（自动压住潜行闸门 + 锁高度越障），可挂机长距飞行。"
+authors = ["NCLR mods"]
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+wasm_memory_mib = 128
+
+[wasm]
+sha512 = "cc6e41438f667775209507fff6afa0ae182374cec2e733485677d2cc53d934c71cccd2e3e01d2ac7f444b1c85ebdc9daa94ce5e0fa0793556022ba6b7fe30bc1"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"
