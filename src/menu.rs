@@ -86,7 +86,7 @@ const SECTIONS: &[Section] = &[
 /// 全部设置项，按 4 个分区的顺序排好；分区内从上到下、从左到右。
 const ROWS: &[Row] = &[
     // 飞行
-    Row { key: "flight", name: "创造式飞行（自动开启）", kind: T },
+    Row { key: "flight", name: "创造式飞行", kind: T },
     Row {
         key: "flyspeed",
         name: "飞行速度（原版 0.05）",

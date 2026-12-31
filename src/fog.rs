@@ -11,7 +11,7 @@
 //!
 //! 代价：失明、水下那类把雾压得很短的场景也会被推远 —— 都是"看得更远"，不碰世界数据。
 //!
-//! 服务端那半不变：`mob_effect_applicable` 在效果落地之前答 `Deny`，黑暗根本进不了
+//! 服务端只有启用去黑雾时才会：`mob_effect_applicable` 在效果落地之前答 `Deny`，黑暗根本进不了
 //! 玩家身上（只在自建世界 / 自建服务器上生效），这个钩子只在有效果落地时触发，不在进世界时跑。
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -24,7 +24,7 @@ use mod_api::{
 
 static DARKNESS: LazyLock<Mutex<Option<EffectKey>>> = LazyLock::new(|| Mutex::new(None));
 /// `fog` 设置的缓存：渲染钩子只读它，不碰宿主。
-static FOG_ON: AtomicBool = AtomicBool::new(true);
+static FOG_ON: AtomicBool = AtomicBool::new(false);
 
 fn key() -> Option<EffectKey> {
     *DARKNESS
@@ -38,14 +38,14 @@ pub fn register(r: &mut dyn Registrar) {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(key);
     let _ = r.register_setting(
-        SettingSpec::toggle("fog", "清掉坚守者黑雾", true)
-            .tooltip("关掉就保留原版那 15 格视野雾，只留服务端摘效果那一半。"),
+        SettingSpec::toggle("fog", "清掉坚守者黑雾", false)
+            .tooltip("默认关闭；关掉时保留原版黑暗效果与视野雾。"),
     );
 }
 
 /// 由 `client_tick_post` 每 20 tick 调一次：把设置读出来存进静态（tick 里读宿主是安全的）。
 pub fn sync(host: &mut dyn ClientHost) {
-    FOG_ON.store(host.setting_bool("fog").unwrap_or(true), Ordering::Relaxed);
+    FOG_ON.store(host.setting_bool("fog").unwrap_or(false), Ordering::Relaxed);
 }
 
 pub fn fog_on() -> bool {
@@ -81,6 +81,9 @@ pub fn applicable(
     _host: &mut dyn ServerHost,
     event: &mut MobEffectApplicableEvent,
 ) -> Option<EffectApplicable> {
+    if !fog_on() && !crate::server_options::enabled(crate::server_options::FOG) {
+        return None;
+    }
     let darkness = key()?;
     (event.effect == darkness).then_some(EffectApplicable::Deny)
 }

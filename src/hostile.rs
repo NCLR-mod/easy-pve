@@ -297,11 +297,11 @@ fn classify_neutral(kind: &str) -> Option<(&'static str, &'static str)> {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("hostile", "敌对生物红色高亮", true)
+        SettingSpec::toggle("hostile", "敌对生物红色高亮", false)
             .tooltip("贴身靠近的敌对生物整只发出红光（穿墙可见）。只改本机画面，服务端和别人看不到。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("hbox", "敌对生物穿墙框", true)
+        SettingSpec::toggle("hbox", "敌对生物穿墙框", false)
             .tooltip("再给它们套一圈细红框，跟着这一帧画出来的实体走。"),
     );
     let _ = r.register_setting(
@@ -320,11 +320,11 @@ pub fn register(r: &mut dyn Registrar) {
         .tooltip("一次只处理这个距离内的敌对生物：框、统计、自动攻击都不会超出。默认 50 米，一帧最多画 10 个框（按距离由近到远）。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("atk", "靠近敌对生物自动攻击", true)
+        SettingSpec::toggle("atk", "靠近敌对生物自动攻击", false)
             .tooltip("有敌对生物走进攻击距离时自动按左键。走的是原版那一下攻击，距离、遮挡、冷却都由引擎判定。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("pvp", "多人 PVP（其他玩家也算目标）", true).tooltip(
+        SettingSpec::toggle("pvp", "多人 PVP（其他玩家也算目标）", false).tooltip(
             "开：别的玩家也进红框/高亮/自动攻击/跳劈/远程辅助的目标表，和朋友在多人服里对打用。关：只打怪物。自己永远排除；同队判定读不到（只在服务端有），所以队友也会被当成目标，对打前先关掉或站远点。",
         ),
     );
@@ -333,7 +333,7 @@ pub fn register(r: &mut dyn Registrar) {
             .tooltip("离怪物身体表面多近才出手。超过原版手长（约 3 格）的距离会被引擎自己拒掉。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("aim", "出手前对准目标", true).tooltip(
+        SettingSpec::toggle("aim", "出手前对准目标", false).tooltip(
             "原版只认准星上的实体，所以自动攻击必须先对准。默认是静默对准：\n只在这一 tick 里把本地视角扳到目标、点完立刻扳回来，玩家看到的视野一点不动。",
         ),
     );
@@ -343,7 +343,7 @@ pub fn register(r: &mut dyn Registrar) {
         ),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("ranged", "远程武器辅助瞄准", true)
+        SettingSpec::toggle("ranged", "远程武器辅助瞄准", false)
             .tooltip("手里拿着弓 / 弩 / 三叉戟时，按原版抛物线（重力 0.05、阻尼 0.99）自动抬高准星并带目标移动提前量。按满蓄力算。"),
     );
     let _ = r.register_setting(
@@ -358,11 +358,11 @@ pub fn register(r: &mut dyn Registrar) {
         .tooltip("超过这个距离不再自动解算（太远的抛物线误差大，还容易打到别的东西）。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("rmark", "画出预测弹道和落点", true)
+        SettingSpec::toggle("rmark", "画出预测弹道和落点", false)
             .tooltip("按当前解算画一条橙色预测弧线，落点画一个小十字。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("smooth", "视角平滑（防抽搐）", true)
+        SettingSpec::toggle("smooth", "视角平滑（防抽搐）", false)
             .tooltip("自动瞄准不再把视角瞬间搬到目标上，而是每 tick 最多转一个固定角度，像人甩鼠标那样追过去；角度差很小的时候完全不动。关掉就是瞬移，会抖。"),
     );
     let _ = r.register_setting(
@@ -370,7 +370,7 @@ pub fn register(r: &mut dyn Registrar) {
             .tooltip("20 tick = 1 秒，25 度/刻约等于 500 度/秒。越小越稳、追上目标越慢；近战 3 格以内 15 也够用。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("crit", "近战跳劈打暴击", true)
+        SettingSpec::toggle("crit", "近战跳劈打暴击", false)
             .tooltip("靠近敌人时先起跳，等落到下落段再出手 —— 原版这一下算暴击（1.5 倍伤害 + 击退）。疾跑中原地起跳不算暴击，想稳定暴击就先松开疾跑。"),
     );
 }

@@ -89,7 +89,7 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("coords", "玩家坐标列表", true)
+        SettingSpec::toggle("coords", "玩家坐标列表", false)
             .tooltip("屏幕左侧列出在线玩家（Tab 列表）的名字和 X / Y / Z 坐标，纯客户端显示。"),
     );
     let _ = r.register_setting(
@@ -104,7 +104,7 @@ pub fn register(r: &mut dyn Registrar) {
         .tooltip("玩家坐标列表里除自己外最多列几个在线玩家（1～32，默认 7）。人调多了左上角会变长，列表太长时「参数」按钮会自动下移让位。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("coordconv", "主世界/下界坐标换算", true)
+        SettingSpec::toggle("coordconv", "主世界/下界坐标换算", false)
             .tooltip("显示自己当前的坐标，并换算成对应维度：主世界 → 下界除以 8，下界 → 主世界乘以 8；其他维度的玩家坐标后面也会带上换算结果。"),
     );
     // 0.12.6：声明原版自定义载荷通道。服务端用它广播全服玩家坐标，客户端在
@@ -193,6 +193,7 @@ fn decode(data: &[u8]) -> Option<Vec<Entry>> {
 
 /// 客户端收到服务端发来的任意载荷时调用：只认 `easy_pve:coords` 通道，解码后存快照。
 pub fn client_packet(_host: &mut dyn ClientHost, event: &mut ClientPacketEvent<'_>) {
+    if !chest::cfg().coords { return; }
     let Some(payload) = &event.packet.custom_payload else {
         return;
     };
@@ -246,7 +247,8 @@ fn send_positions(host: &mut dyn ServerHost) {
 /// 每个客户端 tick：刷新玩家坐标（每 10 tick 一次）和「自己的位置 + 维度」。
 pub fn tick(host: &mut dyn ClientHost) {
     let ticks = chest::ticks();
-    if ticks == 0 {
+    let cfg = chest::cfg();
+    if ticks == 0 || (!cfg.coords && !cfg.conv) {
         lock(&ROWS).clear();
         *lock(&SELF) = None;
         *lock(&SYNC) = None;
@@ -262,7 +264,7 @@ pub fn tick(host: &mut dyn ClientHost) {
             *sync = None;
         }
     }
-    if ticks == 1 || ticks % REFRESH_EVERY == 0 {
+    if cfg.coords && (ticks == 1 || ticks % REFRESH_EVERY == 0) {
         read_players(host);
     }
     if let Some(player) = host.local_player()

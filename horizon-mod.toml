@@ -1,7 +1,7 @@
 id = "easy_pve"
 name = "Easy_PVE"
-version = "0.17.2"
-description = "0.17.2：自动前进和挂机整合到参数菜单的飞行分区，移除独立 HUD 按钮；菜单打开期间暂停追加推力，切换时重置高度状态。"
+version = "0.17.3"
+description = "0.17.3：所有功能开关默认关闭，防止未启用的客户端及服务端辅助自动运行；保留已保存设置与数值参数。"
 authors = ["NCLR mods"]
 api = "0.2"
 side = "both"

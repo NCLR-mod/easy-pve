@@ -41,7 +41,7 @@ const COLOR_HEAD: u32 = 0xFF_9A_E6FF;
 const COLOR_OK: u32 = 0xFF_E8_E8E8;
 const COLOR_BAD: u32 = 0xFF_FF_8A_6A;
 
-static ENABLED: AtomicBool = AtomicBool::new(true);
+static ENABLED: AtomicBool = AtomicBool::new(false);
 /// 峰值（格/秒，f32 位模式）。
 static PEAK_BITS: AtomicU32 = AtomicU32::new(0);
 /// 被服务端拽回的次数。
@@ -93,7 +93,7 @@ fn peak() -> f32 {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("speedo", "实测速度表", true)
+        SettingSpec::toggle("speedo", "实测速度表", false)
             .tooltip("屏幕左侧（坐标列表下面）显示真实位移速度：近 1 秒的「格/秒」、平均「格/刻」、进世界以来的峰值。第二行是「设置值 → 理论上应该每刻多少格」和「这一秒最大的单刻实走」；第三行是「停滞」——按着方向键却几乎没走动的那几刻，以及被服务端拽回的次数。停滞一高、实走远小于应，就说明卡你的是区块加载或服务端，而不是速度设置。"),
     );
 }
@@ -109,7 +109,7 @@ pub fn reset() {
 
 /// 每个客户端 tick：读位置 → 算位移 → 维护窗口/峰值/拉回次数。
 pub fn tick(host: &mut dyn ClientHost) {
-    let on = host.setting_bool("speedo").unwrap_or(true);
+    let on = host.setting_bool("speedo").unwrap_or(false);
     ENABLED.store(on, Ordering::Relaxed);
     if chest::ticks() == 1 {
         reset();

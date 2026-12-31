@@ -31,6 +31,7 @@ mod menu;
 mod players;
 mod qol;
 mod speed;
+mod server_options;
 mod world;
 
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -99,8 +100,14 @@ impl Hooks for EasyPve {
     /// 0.12.6：服务端每 10 tick 把全服在线玩家坐标广播给所有在线玩家
     /// （通过可选的原版自定义载荷通道 easy_pve:coords）。
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
-        coords::server_tick(host, event);
-        drops::server_tick(host, event);
+        server_options::refresh(host);
+        let cfg = chest::cfg();
+        if cfg.coords || server_options::enabled(server_options::COORDS) {
+            coords::server_tick(host, event);
+        }
+        if cfg.dropnames || cfg.drophl || server_options::enabled(server_options::DROPS) {
+            drops::server_tick(host, event);
+        }
     }
 
     /// 0.12.6：客户端在处理的每个服务端 play 包里找 easy_pve:coords，收下远处玩家坐标快照。

@@ -92,7 +92,7 @@ const BIOMES: &[(&str, &str)] = &[
 static BIOME: LazyLock<Mutex<(String, String)>> =
     LazyLock::new(|| Mutex::new((String::new(), String::new())));
 /// 显示群系开关。
-static SHOW_BIOME: AtomicBool = AtomicBool::new(true);
+static SHOW_BIOME: AtomicBool = AtomicBool::new(false);
 
 fn lock<T>(mutex: &'static Mutex<T>) -> std::sync::MutexGuard<'static, T> {
     mutex
@@ -102,7 +102,7 @@ fn lock<T>(mutex: &'static Mutex<T>) -> std::sync::MutexGuard<'static, T> {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("biome", "显示群系", true)
+        SettingSpec::toggle("biome", "显示群系", false)
             .tooltip("左上角多一行：脚下是什么群系（中文名，未收录的显示原 id）。"),
     );
 }
@@ -124,7 +124,7 @@ pub fn tick(host: &mut dyn ClientHost) {
         return;
     }
     if ticks == 1 || ticks % 20 == 0 {
-        SHOW_BIOME.store(host.setting_bool("biome").unwrap_or(true), Ordering::Relaxed);
+        SHOW_BIOME.store(host.setting_bool("biome").unwrap_or(false), Ordering::Relaxed);
     }
     if ticks == 1 || ticks % BIOME_EVERY == 0 {
         read_biome(host);

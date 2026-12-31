@@ -32,7 +32,7 @@ const REFILL_EVERY: u32 = 10;
 /// 每个玩家的下落状态多久没再 tick 就当离线清掉（按 tick_server 调用次数计）。
 const STATE_TTL: u32 = 200;
 
-static MLG_ON: AtomicBool = AtomicBool::new(true);
+static MLG_ON: AtomicBool = AtomicBool::new(false);
 static MLG_MIN_BITS: AtomicU64 = AtomicU64::new(0); // 0 表示还没同步，读默认
 
 /// 每次服务端玩家 tick 自增（不依赖 `server_tick` 钩子是否派发）。
@@ -80,7 +80,7 @@ fn lock<T>(mutex: &'static Mutex<T>) -> std::sync::MutexGuard<'static, T> {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("mlg", "落地水（自动放水+空桶装水）", true)
+        SettingSpec::toggle("mlg", "落地水（自动放水+空桶装水）", false)
             .tooltip("生存模式：下落时预测会摔伤且背包里有水桶，就提前在落点上方放水保命；空桶在身上且附近有水源时自动装水。单人/自己开的服务器生效（服务端也要装本模组）。"),
     );
     let _ = r.register_setting(
@@ -343,7 +343,7 @@ fn try_refill(
 
 /// 服务端玩家 tick 前调用：更新下落状态，然后提前放水 / 自动装水。
 pub fn tick_server(host: &mut dyn ServerHost, event: &mut PlayerTickPreEvent) {
-    if !MLG_ON.load(Ordering::Relaxed) {
+    if !MLG_ON.load(Ordering::Relaxed) && !crate::server_options::enabled(crate::server_options::MLG) {
         return;
     }
     let player = event.player;

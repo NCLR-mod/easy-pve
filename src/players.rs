@@ -107,7 +107,7 @@ fn clear() {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("players", "玩家雷达（穿墙）", true)
+        SettingSpec::toggle("players", "玩家雷达（穿墙）", false)
             .tooltip("把已经同步到本机的其他玩家框出来，左上角列出名字与距离。"),
     );
     let _ = r.register_setting(

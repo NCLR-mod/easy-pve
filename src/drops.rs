@@ -71,7 +71,7 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 
 pub fn register(r: &mut dyn Registrar) {
     let _ = r.register_setting(
-        SettingSpec::toggle("dropnames", "显示掉落物名称", true)
+        SettingSpec::toggle("dropnames", "显示掉落物名称", false)
             .tooltip("在附近掉落物上方显示物品名称与数量（如 泥土 x16），白字带阴影、无背景；颜色直接取游戏内物品提示框的名称颜色（含稀有度、附魔和自定义改名颜色）。只在靠近到「掉落物名称距离」以内显示，打开背包等界面时隐藏。单人或服务端同装本模组时生效。"),
     );
     let _ = r.register_setting(
@@ -250,6 +250,8 @@ pub fn server_tick(host: &mut dyn ServerHost, _event: &mut ServerTickEvent<'_>) 
 // ---------------------------------------------------------------- 客户端
 
 pub fn client_packet(_host: &mut dyn ClientHost, event: &mut ClientPacketEvent<'_>) {
+    let cfg = chest::cfg();
+    if !cfg.dropnames && !cfg.drophl { return; }
     let Some(payload) = &event.packet.custom_payload else {
         return;
     };
@@ -360,7 +362,8 @@ fn game_name_color(host: &dyn ClientHost, stack: &ItemStack) -> u32 {
 
 pub fn tick(host: &mut dyn ClientHost) {
     let ticks = chest::ticks();
-    if ticks == 0 {
+    let cfg = chest::cfg();
+    if ticks == 0 || (!cfg.dropnames && !cfg.drophl) {
         clear_client();
         return;
     }

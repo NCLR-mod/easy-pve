@@ -191,38 +191,38 @@ pub(crate) struct Cfg {
 }
 
 static CFG: Mutex<Cfg> = Mutex::new(Cfg {
-    outline: true,
+    outline: false,
     shulkers_only: false,
-    ores: true,
-    xray_off: true,
+    ores: false,
+    xray_off: false,
     oremax: ORE_MAX_DEFAULT,
-    players: true,
+    players: false,
     prange: 128.0,
-    hostile: true,
-    hbox: true,
+    hostile: false,
+    hbox: false,
     hrange: 50.0,
-    atk: true,
+    atk: false,
     atkrange: 3.0,
-    aim: true,
+    aim: false,
     // 0.11.5：默认不真的转视野 —— 只在出手那一 tick 里静默对准，玩家看着一点不动。
     aimview: false,
-    ranged: true,
+    ranged: false,
     rrange: 32.0,
-    rmark: true,
-    smooth: true,
+    rmark: false,
+    smooth: false,
     turn: 25.0,
-    crit: true,
+    crit: false,
     neutral: false,
-    mlg: true,
+    mlg: false,
     mlgmin: crate::qol::MLG_MIN_DEFAULT,
-    pvp: true,
-    portals: true,
-    coords: true,
-    conv: true,
+    pvp: false,
+    portals: false,
+    coords: false,
+    conv: false,
     coordmax: 7,
     selftest: false,
     verbose: false,
-    dropnames: true,
+    dropnames: false,
     dropdist: crate::drops::DROP_DIST_DEFAULT,
     drophl: false,
     reach: REACH_DEFAULT,
@@ -242,25 +242,25 @@ pub(crate) fn ticks() -> u32 {
 
 pub(crate) fn refresh(host: &mut dyn ClientHost) {
     let mut c = lock(&CFG);
-    c.outline = host.setting_bool("outline").unwrap_or(true);
+    c.outline = host.setting_bool("outline").unwrap_or(false);
     c.shulkers_only = host.setting_bool("shulkers_only").unwrap_or(false);
-    c.ores = host.setting_bool("ores").unwrap_or(true);
-    c.xray_off = host.setting_bool("xray_off").unwrap_or(true);
+    c.ores = host.setting_bool("ores").unwrap_or(false);
+    c.xray_off = host.setting_bool("xray_off").unwrap_or(false);
     c.oremax = host
         .setting_f64("oremax")
         .unwrap_or(ORE_MAX_DEFAULT as f64)
         .round()
         .clamp(ORE_MAX_MIN as f64, ORE_MAX_MAX as f64) as usize;
-    c.players = host.setting_bool("players").unwrap_or(true);
-    c.dropnames = host.setting_bool("dropnames").unwrap_or(true);
+    c.players = host.setting_bool("players").unwrap_or(false);
+    c.dropnames = host.setting_bool("dropnames").unwrap_or(false);
     c.drophl = host.setting_bool("drophl").unwrap_or(false);
     c.dropdist = host
         .setting_f64("dropdist")
         .unwrap_or(crate::drops::DROP_DIST_DEFAULT)
         .clamp(crate::drops::DROP_DIST_MIN, crate::drops::DROP_DIST_MAX);
-    c.portals = host.setting_bool("portals").unwrap_or(true);
-    c.coords = host.setting_bool("coords").unwrap_or(true);
-    c.conv = host.setting_bool("coordconv").unwrap_or(true);
+    c.portals = host.setting_bool("portals").unwrap_or(false);
+    c.coords = host.setting_bool("coords").unwrap_or(false);
+    c.conv = host.setting_bool("coordconv").unwrap_or(false);
     c.coordmax = host
         .setting_f64("coordmax")
         .unwrap_or(7.0)
@@ -272,38 +272,38 @@ pub(crate) fn refresh(host: &mut dyn ClientHost) {
         .setting_f64("prange")
         .unwrap_or(128.0)
         .clamp(16.0, 256.0);
-    c.hostile = host.setting_bool("hostile").unwrap_or(true);
-    c.hbox = host.setting_bool("hbox").unwrap_or(true);
+    c.hostile = host.setting_bool("hostile").unwrap_or(false);
+    c.hbox = host.setting_bool("hbox").unwrap_or(false);
     c.hrange = host
         .setting_f64("hrange")
         .unwrap_or(50.0)
         .clamp(16.0, 50.0);
-    c.atk = host.setting_bool("atk").unwrap_or(true);
+    c.atk = host.setting_bool("atk").unwrap_or(false);
     c.atkrange = host
         .setting_f64("atkrange")
         .unwrap_or(3.0)
         .clamp(2.0, 4.5);
-    c.aim = host.setting_bool("aim").unwrap_or(true);
+    c.aim = host.setting_bool("aim").unwrap_or(false);
     c.aimview = host.setting_bool("aimview").unwrap_or(false);
-    c.ranged = host.setting_bool("ranged").unwrap_or(true);
+    c.ranged = host.setting_bool("ranged").unwrap_or(false);
     c.rrange = host
         .setting_f64("rrange")
         .unwrap_or(32.0)
         .clamp(8.0, 64.0);
-    c.rmark = host.setting_bool("rmark").unwrap_or(true);
-    c.smooth = host.setting_bool("smooth").unwrap_or(true);
+    c.rmark = host.setting_bool("rmark").unwrap_or(false);
+    c.smooth = host.setting_bool("smooth").unwrap_or(false);
     c.turn = host
         .setting_f64("turn")
         .unwrap_or(25.0)
         .clamp(5.0, 60.0);
-    c.crit = host.setting_bool("crit").unwrap_or(true);
+    c.crit = host.setting_bool("crit").unwrap_or(false);
     c.neutral = host.setting_bool("neutral").unwrap_or(false);
-    c.mlg = host.setting_bool("mlg").unwrap_or(true);
+    c.mlg = host.setting_bool("mlg").unwrap_or(false);
     c.mlgmin = host
         .setting_f64("mlgmin")
         .unwrap_or(crate::qol::MLG_MIN_DEFAULT)
         .clamp(crate::qol::MLG_MIN_MIN, crate::qol::MLG_MIN_MAX);
-    c.pvp = host.setting_bool("pvp").unwrap_or(true);
+    c.pvp = host.setting_bool("pvp").unwrap_or(false);
     c.reach = host
         .setting_f64("reach")
         .unwrap_or(REACH_DEFAULT as f64)
@@ -481,7 +481,7 @@ pub fn register(r: &mut dyn Registrar) {
 
     // 设置页（Options > Mods > easy_pve）：值不是默认值时游戏把它记在该 mod 的数据目录里。
     let _ = r.register_setting(
-        SettingSpec::toggle("outline", "箱子描边", true)
+        SettingSpec::toggle("outline", "箱子描边", false)
             .tooltip("关掉就什么都不画，扫描也一起停。"),
     );
     let _ = r.register_setting(
@@ -490,7 +490,7 @@ pub fn register(r: &mut dyn Registrar) {
         ),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("ores", "矿石高亮（穿墙）", true).tooltip(
+        SettingSpec::toggle("ores", "矿石高亮（穿墙）", false).tooltip(
             "煤/铁/铜/金/红石/青金石/钻石/绿宝石/石英/远古残骸全部画穿墙框（19 个方块 id），颜色跟矿石本身一致；六面全被埋的矿石资源包画不出来，只能靠它。",
         ),
     );
@@ -506,12 +506,12 @@ pub fn register(r: &mut dyn Registrar) {
         .tooltip("一帧最多画几个矿石框，只画离你最近的那些；框太多会糊成一片。"),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("xray_off", "反矿透时停用矿石框", true).tooltip(
+        SettingSpec::toggle("xray_off", "反矿透时停用矿石框", false).tooltip(
             "一圈扫下来矿石占比超过 25%（真实世界约 1%，反矿透会刷满假矿）就自动停画矿石框，并提示一次。",
         ),
     );
     let _ = r.register_setting(
-        SettingSpec::toggle("portals", "地狱门高亮（穿墙）", true).tooltip(
+        SettingSpec::toggle("portals", "地狱门高亮（穿墙）", false).tooltip(
             "主世界/下界里的地狱门（下界传送门方块）画一圈亮紫穿墙框，和箱子/矿石共用同一次慢速扫描（不额外花时间）。找得快慢取决于下面的「扫描速度」，能扫多远取决于「扫描半径」。",
         ),
     );
