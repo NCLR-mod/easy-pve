@@ -1,4 +1,5 @@
 //! 参数菜单：屏幕上一颗「参数」按钮，点开是模组自己的设置界面。
+//! 0.17.2：自动前进和挂机统一在「飞行」分区开关，不再额外占用 HUD。
 //!
 //! 0.11.2：按钮默认贴在**左侧**、竖直 42% 处（右上角留给小地图，左上角留给
 //! HUD 文字），并且可以自己挪 —— 按住拖动（鼠标直接拖、触屏按住挪），松手就把
@@ -216,8 +217,6 @@ const SLIDER_W_MIN: f32 = 64.0;
 
 /// HUD 上那颗「参数」按钮的矩形（GUI 像素）与「这一帧画出来了没有」。
 static OPEN_BTN: Mutex<[f32; 4]> = Mutex::new([0.0; 4]);
-/// 0.17.0：参数按钮上方那个「自动前进」按钮的矩形（GUI 像素）。
-static AUTO_BTN: Mutex<[f32; 4]> = Mutex::new([0.0; 4]);
 static BTN_ARMED: AtomicBool = AtomicBool::new(false);
 /// HUD 尺寸（触屏的 0..1 要乘它才是 GUI 像素）。
 static GUI: Mutex<[f32; 2]> = Mutex::new([0.0; 2]);
@@ -421,13 +420,11 @@ fn anchor(size: [f32; 2], btn: [f32; 2]) -> [f32; 2] {
 pub fn button(host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
     if event.gui_hidden || host.observed_screen_id().is_some() || host.local_player().is_none() {
         BTN_ARMED.store(false, Ordering::Relaxed);
-        *lock(&AUTO_BTN) = [0.0; 4];
         return;
     }
     let size = event.batch.size();
     if size[0] < 120.0 || size[1] < 60.0 {
         BTN_ARMED.store(false, Ordering::Relaxed);
-        *lock(&AUTO_BTN) = [0.0; 4];
         return;
     }
     *lock(&GUI) = size;
@@ -441,24 +438,6 @@ pub fn button(host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>) {
         .batch
         .widget_button(rect, &Text::literal(label), true, dragging);
     *lock(&OPEN_BTN) = rect;
-    // 0.17.0：参数按钮正上方再挂一个「自动前进」，同样用原版 widget_button 画。
-    // 开着的时候是高亮态，一眼能看出现在到底在不在自动走。
-    let auto_on = crate::auto::on(host);
-    // 0.17.1：三态 —— 关 / 开（要按潜行）/ 挂机（替你按潜行并锁高度）。
-    let auto_label = if crate::auto::afk(host) {
-        "自动前进·挂机"
-    } else if auto_on {
-        "自动前进·开"
-    } else {
-        "自动前进"
-    };
-    let aw = (event.batch.text_width(auto_label) + 20.0).max(64.0);
-    let ay = (rect[1] - 24.0).max(2.0);
-    let arect = [rect[0], ay, aw, 20.0];
-    let _ = event
-        .batch
-        .widget_button(arect, &Text::literal(auto_label), true, auto_on);
-    *lock(&AUTO_BTN) = arect;
     BTN_ARMED.store(true, Ordering::Relaxed);
 }
 
@@ -538,11 +517,6 @@ pub fn mouse(host: &mut dyn ClientHost, event: &mut MouseButtonPreEvent) -> Flow
         if lock(&GRAB).is_some() {
             return Flow::Continue;
         }
-        let [ax, ay, aw, ah] = *lock(&AUTO_BTN);
-        if aw > 0.0 && inside([ax, ay, aw, ah], cursor) {
-            crate::auto::toggle(host);
-            return Flow::Cancel;
-        }
         let [bx, by, bw, bh] = *lock(&OPEN_BTN);
         if bw > 0.0 && inside([bx, by, bw, bh], cursor) {
             begin(MOUSE_ID, cursor, host);
@@ -613,11 +587,6 @@ pub fn touch(host: &mut dyn ClientHost, event: &mut TouchInputEvent) -> Flow {
         0 => {
             if lock(&GRAB).is_some() {
                 return Flow::Continue;
-            }
-            let [ax, ay, aw, ah] = *lock(&AUTO_BTN);
-            if aw > 0.0 && inside([ax, ay, aw, ah], at) {
-                crate::auto::toggle(host);
-                return Flow::Cancel;
             }
             let [bx, by, bw, bh] = *lock(&OPEN_BTN);
             if bw > 0.0 && inside([bx, by, bw, bh], at) {
@@ -986,6 +955,10 @@ fn tap_action(
                 Kind::Toggle => {
                     let on = host.setting_bool(row.key).unwrap_or(false);
                     host.set_setting(MOD_ID, row.key, if on { "false" } else { "true" });
+                    // 自动前进与挂机共用原版设置开关；切换时清掉旧高度与位移样本。
+                    if matches!(row.key, "auto" | "autoafk") {
+                        crate::auto::reset();
+                    }
                     true
                 }
                 Kind::Range { min, max, step } | Kind::LogRange { min, max, step }

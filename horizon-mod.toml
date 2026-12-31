@@ -1,7 +1,7 @@
 id = "easy_pve"
 name = "Easy_PVE"
-version = "0.17.1"
-description = "0.17.1：新增挂机档（自动压住潜行闸门 + 锁高度越障），可挂机长距飞行。"
+version = "0.17.2"
+description = "0.17.2：自动前进和挂机整合到参数菜单的飞行分区，移除独立 HUD 按钮；菜单打开期间暂停追加推力，切换时重置高度状态。"
 authors = ["NCLR mods"]
 api = "0.2"
 side = "both"
